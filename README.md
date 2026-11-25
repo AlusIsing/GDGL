@@ -3,7 +3,22 @@ AKA GDG Language or GDGL
 
 A script language that create for galgame script design
 
+Our command set is only useful on cli
+
+But the Runtime is only depend on CommandRegistry
+
+So you can implement your own command set and not use our command set
+
+Then register it in CommandRegistry
+
 ## Project Composition
+
+### GDGL.Runtime
+Include state machine, symbol table and the interpreter
+
+Transfer the ASTNode to command and arguments
+
+Then find the implementation function of this command in ConmandRegistry
 
 ### GDGL.Language
 Define the token and AST
@@ -12,8 +27,6 @@ Complete the lexer and parser
 
 No code is executed here
 
-### GDGL.Runtime
-
 ### GDGL.CommandRegistry
 A registry of commands
 
@@ -21,4 +34,7 @@ Record the target function of every commands
 
 Including the name, target function, argument type, etc.
 
+And you can register your command implementation here
+
 ### GDGL.CommandSet
+Implementation of commands
