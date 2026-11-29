@@ -1,3 +1,5 @@
+[中文](docs/README_TW.md)
+
 # Godot GalGame Language
 AKA GDG Language or GDGL
 
