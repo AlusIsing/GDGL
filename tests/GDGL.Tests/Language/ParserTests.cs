@@ -1,7 +1,7 @@
 // Author: Alus
 //
 // Descript:
-// Test script for GDGL.Language.Lexer.cs
+// Test script for GDGL.Language.Parser.cs
 //
 // Warnning:
 // Don't use Console.Write
@@ -21,20 +21,23 @@ public class ParserTests
 {
     private readonly ITestOutputHelper Logger;
     
+
+    private Tokenizer<TokenType> tokenizer;
+    
     private Parser parser = new Parser();
 
     public ParserTests(ITestOutputHelper output)
     {
         Logger = output;
+
+        tokenizer = Lexer.Build();
     }
 
     [Fact]
     public void OneLineExpressionTest()
     {
-        string input = "1 + 1";
+        string input = "character a1";
 
-        Tokenizer<TokenType> tokenizer = Lexer.Build();
-        
         TokenList<TokenType> token_list = tokenizer.Tokenize(input);
 
         ASTNode ast = parser.Parse(token_list).Value;
@@ -50,10 +53,8 @@ public class ParserTests
     [Fact]
     public void MultipleLineExpressionTest()
     {
-        string input = "1 + 1\n1 + 1";
+        string input = "character a1\na1 say \"abc\"";
 
-        Tokenizer<TokenType> tokenizer = Lexer.Build();
-        
         TokenList<TokenType> token_list = tokenizer.Tokenize(input);
 
         ASTNode ast = parser.Parse(token_list).Value;
