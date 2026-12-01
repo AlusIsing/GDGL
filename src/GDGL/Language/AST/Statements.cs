@@ -1,6 +1,6 @@
 namespace GDGL.Language.AST;
 
-class StmtsNode : ASTNode
+public sealed class StmtsNode : ASTNode
 {
     public IReadOnlyList<ASTNode> Statements { get; }
 

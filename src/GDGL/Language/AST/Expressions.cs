@@ -1,36 +1,27 @@
 namespace GDGL.Language.AST;
 
-class NumberNode : ASTNode
+public sealed class LiteralNode : ASTNode
 {
-    public int Value { get; }
+    public DataType Type { get; }
+    public object Value { get; }
 
-    public NumberNode(int value)
+    public LiteralNode(DataType type, object value)
     {
+        Type = type;
         Value = value;
     }
 }
 
-class BinaryNode : ASTNode
+public sealed class SayNode : ASTNode
 {
-    public ASTNode Left { get; }
-    public ASTNode Right { get; }
-    public ArithmeticOperator Operator { get; }
+    public string Speaker { get; }
+    public IReadOnlyList<LiteralNode> Arguments { get; }
 
-    public BinaryNode(
-        ASTNode left,
-        ArithmeticOperator op,
-        ASTNode right)
+    public SayNode(
+        string speaker,
+        IEnumerable<LiteralNode> arguments)
     {
-        Left = left;
-        Operator = op;
-        Right = right;
+        Speaker = speaker;
+        Arguments = arguments.ToArray();
     }
-}
-
-enum ArithmeticOperator
-{
-    Add,
-    Subtract,
-    Multiply,
-    Divide
 }

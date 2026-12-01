@@ -1,6 +1,7 @@
 namespace GDGL.Language;
 
 using Superpower;
+using Superpower.Model;
 using Superpower.Parsers;
 using Superpower.Tokenizers;
 
@@ -16,32 +17,35 @@ public static class Lexer
                     .AtLeastOnce()
             )
             .Match(QuotedString.CStyle, TokenType.String) // String
-            .Match( // Float must define before Integer
-                Span.MatchedBy(
-                    Numerics.Natural.Then(
-                        _ => Character.EqualTo('.')
-                            .IgnoreThen(Numerics.Natural)
-                    )
-                ),
-                TokenType.Float
-            )
             .Match(Numerics.Natural, TokenType.Integer)
+            // reserved words must define before Identifier
+            .Match(Keyword("character"), TokenType.CHARACTER)
+            .Match(Keyword("image"), TokenType.IMAGE)
+            .Match(Keyword("set"), TokenType.SET)
+            .Match(Keyword("say"), TokenType.SAY)
             .Match(Identifier.CStyle, TokenType.Identifier)
-            .Match(Character.EqualTo('+'), TokenType.Plus)
-            .Match(Character.EqualTo('-'), TokenType.Minus)
-            .Match(Character.EqualTo('*'), TokenType.Multiply)
-            .Match(Character.EqualTo('/'), TokenType.Divide)
-            .Match(Character.EqualTo(':'), TokenType.Colon)
-            .Match(Character.EqualTo('='), TokenType.Equal)
-            .Match(Character.EqualTo(','), TokenType.Comma)
-            .Match(Character.EqualTo('('), TokenType.LeftParen)
-            .Match(Character.EqualTo(')'), TokenType.RightParen)
-            .Match( // New Line (support for LF and CRLF)
-                Span.EqualTo("\r\n")
+            .Match( // New Line (support for LF, CRLF and CR)
+                Span.EqualTo("\r\n").Try()
                     .Or(Span.EqualTo("\n"))
                     .Or(Span.EqualTo("\r")),
                 TokenType.NL
             )
             .Build();
+    }
+
+    // Match a whole word so that "character1" is still an identifier
+    static TextParser<TextSpan> Keyword(string keyword)
+    {
+        return Span.MatchedBy(
+            Span.EqualToIgnoreCase(keyword)
+                .IgnoreThen(
+                    Parse.Not(
+                        Character.Matching(
+                            c => char.IsLetterOrDigit(c) || c == '_',
+                            "identifier character"
+                        )
+                    )
+                )
+        );
     }
 }

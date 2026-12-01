@@ -1,75 +1,123 @@
 namespace GDGL.Language;
 
-using System.Globalization;
-
 using Superpower;
 using Superpower.Model;
 using Superpower.Parsers;
 
 using GDGL.Language.AST;
 
-using GDGL.Runtime;
-
-
 public class Parser
 {
-    readonly TokenListParser<TokenType, ArithmeticOperator> Add =
-        Token.EqualTo(TokenType.Plus).Value(ArithmeticOperator.Add);
+    // 物件類型
+    readonly TokenListParser<TokenType, ObjectType> ObjectTypeParser;
 
-    readonly TokenListParser<TokenType, ArithmeticOperator> Subtract =
-        Token.EqualTo(TokenType.Minus).Value(ArithmeticOperator.Subtract);
+    // 資料類型
+    readonly TokenListParser<TokenType, LiteralNode> DataTypeParser;
 
-    readonly TokenListParser<TokenType, ArithmeticOperator> Multiply =
-        Token.EqualTo(TokenType.Multiply).Value(ArithmeticOperator.Multiply);
+    // 宣告
+    readonly TokenListParser<TokenType, ASTNode> Declaration;
 
-    readonly TokenListParser<TokenType, ArithmeticOperator> Divide =
-        Token.EqualTo(TokenType.Divide).Value(ArithmeticOperator.Divide);
+    // 賦值
+    readonly TokenListParser<TokenType, ASTNode> Assignment;
 
-    // 數字
-    readonly TokenListParser<TokenType, ASTNode> IntegerNumber =
-        Token.EqualTo(TokenType.Integer)
-            .Apply(Numerics.IntegerInt32)
-            .Select(n => (ASTNode)new NumberNode(n));
+    // 表達式
+    readonly TokenListParser<TokenType, ASTNode> Expression;
 
-    // 括號或數字
-    readonly TokenListParser<TokenType, ASTNode> Factor;
+    // 單一語句
+    readonly TokenListParser<TokenType, ASTNode> Statement;
 
-    // 乘除
-    readonly TokenListParser<TokenType, ASTNode> Term;
+    // 換行
+    readonly TokenListParser<TokenType, Token<TokenType>[]> NLS;
 
-    // 加減
-    readonly TokenListParser<TokenType, ASTNode> Expr;
+    // 單一語句（含換行）
+    readonly TokenListParser<TokenType, ASTNode> StatementLine;
 
-    readonly TokenListParser<TokenType, ASTNode> Stmts;
+    // 語句列表
+    readonly TokenListParser<TokenType, StmtsNode> Stmts;
 
     // 完整解析器
+    public readonly TokenListParser<TokenType, StmtsNode> Script;
+
+    // 以 ASTNode 形式回傳的解析入口
     public readonly TokenListParser<TokenType, ASTNode> Parse;
 
     public Parser()
     {
-        Factor =
-            (from left in Token.EqualTo(TokenType.LeftParen)
-             from expr in Superpower.Parse.Ref(() => Expr!)
-             from right in Token.EqualTo(TokenType.RightParen)
-             select expr)
-            .Or(IntegerNumber);
+        ObjectTypeParser =
+            Token.EqualTo(TokenType.CHARACTER).Value(ObjectType.Character)
+                .Or(Token.EqualTo(TokenType.IMAGE).Value(ObjectType.Image));
 
-        Term = Superpower.Parse.Chain(
-            Multiply.Or(Divide),
-            Factor,
-            (op, left, right) => new BinaryNode(left, op, right)
-        );
+        DataTypeParser =
+            Token.EqualTo(TokenType.Integer)
+                .Apply(Numerics.IntegerInt32)
+                .Select(n => new LiteralNode(DataType.Integer, n))
+                .Or(
+                    Token.EqualTo(TokenType.String)
+                        .Apply(QuotedString.CStyle)
+                        .Select(s => new LiteralNode(DataType.String, s))
+                );
 
-        Expr = Superpower.Parse.Chain(
-            Add.Or(Subtract),
-            Term,
-            (op, left, right) => new BinaryNode(left, op, right)
-        );
+        Declaration =
+            (from objectType in ObjectTypeParser
+             from name in Token.EqualTo(TokenType.Identifier)
+             select (ASTNode)new DeclarationNode(
+                 objectType,
+                 name.ToStringValue()
+             ));
+
+        Assignment =
+            (
+                from target in Token.EqualTo(TokenType.Identifier)
+                from set in Token.EqualTo(TokenType.SET)
+                from property in Token.EqualTo(TokenType.Identifier)
+                from value in DataTypeParser
+                select (ASTNode)new AssignmentNode(
+                    target.ToStringValue(),
+                    property.ToStringValue(),
+                    value
+                )
+            );
+
+        Expression =
+            (
+                from speaker in Token.EqualTo(TokenType.Identifier)
+                from say in Token.EqualTo(TokenType.SAY)
+                from args in DataTypeParser.AtLeastOnce()
+                select (ASTNode)new SayNode(
+                    speaker.ToStringValue(),
+                    args
+                )
+            );
+
+        Statement =
+            Declaration.Try()
+                .Or(Assignment.Try())
+                .Or(Expression);
+
+        NLS = Token.EqualTo(TokenType.NL).AtLeastOnce();
+
+        StatementLine =
+            (
+                from statement in Statement
+                from nls in NLS
+                select statement
+            )
+            .Try();
 
         Stmts =
-            Expr.AtLeastOnceDelimitedBy(Token.EqualTo(TokenType.NL))
-                .Select(statements => (ASTNode)new StmtsNode(statements));
+            StatementLine.Many()
+                .Then(
+                        lines =>
+                            Statement
+                            .Select(last => new StmtsNode(lines.Append(last)))
+                            .OptionalOrDefault(new StmtsNode(lines))
+                    );
 
-        Parse = Stmts.AtEnd();
+        Script =
+            Token.EqualTo(TokenType.NL).Many()
+                .IgnoreThen(Stmts)
+                .AtEnd();
+
+        Parse = Script.Select(script => (ASTNode)script);
     }
 }
