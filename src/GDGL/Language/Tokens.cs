@@ -2,15 +2,34 @@ namespace GDGL.Language;
 
 public enum TokenType
 {
-    // reserved words
+    // dclr
     CHARACTER,
     IMAGE,
-    SET,
-    SAY,
+    PART,
 
-    Identifier,
-    String,
-    Integer,
+    // func
+    COLON,
+    DELETE,
+    CHOOSE,
+    TO,
+    PLACE,
+    AT,
+    LOAD,
+    FROM,
+    SHOW,
+    HIDE,
 
+    // assign
+    NAMED,
+    POSSESSIVE,
+    IS,
+
+    IDENTIFIER,
+    TEXTBAR,
+
+    // data type
+    STRING,
+    INTEGER,
+    
     NL, // new line
 }

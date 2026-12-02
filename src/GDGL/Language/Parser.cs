@@ -48,18 +48,18 @@ public class Parser
                 .Or(Token.EqualTo(TokenType.IMAGE).Value(ObjectType.Image));
 
         DataTypeParser =
-            Token.EqualTo(TokenType.Integer)
+            Token.EqualTo(TokenType.INTEGER)
                 .Apply(Numerics.IntegerInt32)
                 .Select(n => new LiteralNode(DataType.Integer, n))
                 .Or(
-                    Token.EqualTo(TokenType.String)
+                    Token.EqualTo(TokenType.STRING)
                         .Apply(QuotedString.CStyle)
                         .Select(s => new LiteralNode(DataType.String, s))
                 );
 
         Declaration =
             (from objectType in ObjectTypeParser
-             from name in Token.EqualTo(TokenType.Identifier)
+             from name in Token.EqualTo(TokenType.IDENTIFIER)
              select (ASTNode)new DeclarationNode(
                  objectType,
                  name.ToStringValue()
@@ -67,9 +67,9 @@ public class Parser
 
         Assignment =
             (
-                from target in Token.EqualTo(TokenType.Identifier)
-                from set in Token.EqualTo(TokenType.SET)
-                from property in Token.EqualTo(TokenType.Identifier)
+                from target in Token.EqualTo(TokenType.IDENTIFIER)
+                from possessive in Token.EqualTo(TokenType.POSSESSIVE)
+                from property in Token.EqualTo(TokenType.IDENTIFIER)
                 from value in DataTypeParser
                 select (ASTNode)new AssignmentNode(
                     target.ToStringValue(),
@@ -80,8 +80,8 @@ public class Parser
 
         Expression =
             (
-                from speaker in Token.EqualTo(TokenType.Identifier)
-                from say in Token.EqualTo(TokenType.SAY)
+                from speaker in Token.EqualTo(TokenType.IDENTIFIER)
+                from colon in Token.EqualTo(TokenType.COLON)
                 from args in DataTypeParser.AtLeastOnce()
                 select (ASTNode)new SayNode(
                     speaker.ToStringValue(),
