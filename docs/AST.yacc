@@ -32,10 +32,12 @@ func
     | display_func
     ;
 
+// IDENTIFIER type need to be IMAGE or CHARACTER 
 del_func
     : DELETE IDENTIFIER
     ;
 
+// IDENTIFIER type need to be CHARACTER 
 say_func
     : IDENTIFIER COLON sentences
     ;
@@ -45,16 +47,20 @@ sentences
     | STRING
     ;
 
+// IDENTIFIER type need to be IMAGE 
 load_func
     : LOAD IDENTIFIER FROM STRING
     ;
 
+// IDENTIFIER type need to be IMAGE 
 place_func
     : PLACE IDENTIFIER TO INTEGER INTEGER
     ;
 
+// IDENTIFIER type need to be IMAGE 
 display_func
     : display_cmd IDENTIFIER
+    | display_cmd TEXTBAR
     ;
 
 display_cmd
@@ -77,10 +83,12 @@ assign
     | name_assign
     ;
 
+// first IDENTIFIER type need to be CHARACTER 
 value_assign
     : IDENTIFIER POSSESSIVE IDENTIFIER IS data_type
     ;
 
+// IDENTIFIER type need to be CHARACTER 
 name_assign
     : IDENTIFIER NAMED STRING
     ;
@@ -95,6 +103,7 @@ branch
     | choose
     ;
 
+// IDENTIFIER type need to be PART 
 jump
     : TO IDENTIFIER
     ;
