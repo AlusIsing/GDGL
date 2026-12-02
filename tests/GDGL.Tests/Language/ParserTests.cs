@@ -53,7 +53,7 @@ public class ParserTests
     [Fact]
     public void MultipleLineExpressionTest()
     {
-        string input = "character a1\na1 say \"abc\"";
+        string input = "character a1\na1: \"abc\"";
 
         TokenList<TokenType> token_list = tokenizer.Tokenize(input);
 
