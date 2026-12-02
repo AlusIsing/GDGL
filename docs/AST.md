@@ -82,7 +82,10 @@ flowchart TD
     place_func --> INTEGER2["INTEGER"]
     
     display_func --> display_cmd
-    display_func --> ID9["IDENTIFIER"]
+    display_func --> displable
+
+    displable -->|OR| ID9["IDENTIFIER"]
+    displable -->|OR| TEXTBAR
     
     display_cmd -->|OR| SHOW
     display_cmd -->|OR| HIDE
